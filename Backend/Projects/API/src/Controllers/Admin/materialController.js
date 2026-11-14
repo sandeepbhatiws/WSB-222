@@ -79,14 +79,16 @@ exports.view = async(request, response) => {
 
     if(request.body?.name){
         var name = new RegExp(request.body.name,"i");
-        orCondition.push({ name : name })
+        andCondition.push({ name : name })
     }
 
-    if(andCondition.length > 0){
-        var filter = { $and : andCondition }
-    } else {
-        var filter = {}
-    }
+    // if(andCondition.length > 0){
+    //     var filter = { $and : andCondition }
+    // } else {
+    //     var filter = {}
+    // }
+
+    var filter = { $and : andCondition }
 
     if(orCondition.length > 0){
         filter.$or = orCondition;
@@ -155,17 +157,218 @@ exports.view = async(request, response) => {
 }
 
 exports.details = async(request, response) => {
+    try {
+        materialModal.findOne({
+            _id : request.params.id,
+            deleted_at : null
+        })
+        .then((result) => {
+            if(result){
+                const data = {
+                    _status : true,
+                    _message : 'Record Found !',
+                    _data : result
+                }
 
+                return response.send(data)
+            } else {
+                const data = {
+                    _status : false,
+                    _message : 'No Record Found !',
+                    _data : ''
+                }
+
+                return response.send(data)
+            }
+        })
+        .catch((error) => {
+
+            const errorMessages = {};
+
+            for(var i in error.errors){
+                errorMessages[i] = error.errors[i].message
+            }
+
+            const data = {
+                _status : false,
+                _message : 'Something went wrong !',
+                _error : errorMessages,
+                _data : ''
+            }
+
+            return response.send(data)
+        })
+    } catch (error) {
+        const data = {
+            _status : false,
+            _message : 'Something went wrong with server !',
+            _error : error,
+            _data : ''
+        }
+
+        return response.send(data)
+    }
 }
 
 exports.update = async(request, response) => {
+    try {
+        const dataSave = request.body;
 
+        if(request.body?.name){
+            var slug = slugify(request.body?.name, {
+                lower: true,
+                strict: true,
+            });
+            dataSave.slug = await generateUniqueSlug(materialModal, slug);
+        }
+
+        dataSave.updated_at = Date.now()
+
+        materialModal.updateOne({
+            _id : request.params.id
+        }, {
+            $set : dataSave
+        })
+        .then((result) => {
+            const data = {
+                _status : true,
+                _message : 'Record Updated !',
+                _data : result
+            }
+
+            return response.send(data)
+        })
+        .catch((error) => {
+
+            const errorMessages = {};
+
+            for(var i in error.errors){
+                errorMessages[i] = error.errors[i].message
+            }
+
+            const data = {
+                _status : false,
+                _message : 'Something went wrong !',
+                _error : errorMessages,
+                _data : null
+            }
+
+            return response.send(data)
+        })
+    } catch (error) {
+        const data = {
+            _status : false,
+            _message : 'Something went wrong with server !',
+            _error : error,
+            _data : null
+        }
+
+        return response.send(data)
+    }
 }
 
 exports.changeStatus = async(request, response) => {
+    try {
+        materialModal.updateMany({
+            _id : request.body.id
+        }, 
+        [
+            {
+                $set : {
+                    status : { $not: "$status" },
+                    updated_at : Date.now()
+                }
+            }
+        ],
+        {
+            updatePipeline: true
+        }
+        )
+        .then((result) => {
+            const data = {
+                _status : true,
+                _message : 'Status Changed !',
+                _data : result
+            }
 
+            return response.send(data)
+        })
+        .catch((error) => {
+
+            const errorMessages = {};
+
+            for(var i in error.errors){
+                errorMessages[i] = error.errors[i].message
+            }
+
+            const data = {
+                _status : false,
+                _message : 'Something went wrong !',
+                _error : errorMessages,
+                _data : null
+            }
+
+            return response.send(data)
+        })
+    } catch (error) {
+        const data = {
+            _status : false,
+            _message : 'Something went wrong with server !',
+            _error : error,
+            _data : null
+        }
+
+        return response.send(data)
+    }
 }
 
 exports.destroy = async(request, response) => {
 
+    console.log(request.body.id)
+    try {
+        const dataSave = {
+            deleted_at : Date.now()
+        };
+
+        materialModal.updateMany({
+            _id : request.body.id
+        }, {
+            $set : dataSave
+        })
+        .then((result) => {
+            const data = {
+                _status : true,
+                _message : 'Record deleted !',
+                _data : result
+            }
+
+            return response.send(data)
+        })
+        .catch((error) => {
+
+            const errorMessages = {};
+
+            for(var i in error.errors){
+                errorMessages[i] = error.errors[i].message
+            }
+
+            const data = {
+                _status : false,
+                _message : 'Something went wrong !',
+                _error : errorMessages,
+                _data : null
+            }
+
+            return response.send(data)
+        })
+    } catch (error) {
+        const data = {
+            _status : false,
+            _message : 'Something went wrong with server !',
+            _error : error,
+            _data : null
+        }
+
+        return response.send(data)
+    }
 }

@@ -20,6 +20,7 @@ server.get('/', (request, response) => {
 
 // Admin
 require('./src/Routes/Admin/materialRoutes.js')(server);
+require('./src/Routes/Admin/whyChooseUsRoutes.js')(server);
 
 
 // Website
