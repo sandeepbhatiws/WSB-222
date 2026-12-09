@@ -31,7 +31,7 @@ module.exports = app => {
 
     router.post('/details/:id', upload.none(), details);
 
-    router.put('/update/:id', upload.none(), update);
+    router.put('/update/:id', uploads.single('image'), update);
 
     router.post('/change-status', upload.none(), changeStatus);
 

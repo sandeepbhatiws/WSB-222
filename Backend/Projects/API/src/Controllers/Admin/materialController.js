@@ -323,8 +323,6 @@ exports.changeStatus = async(request, response) => {
 }
 
 exports.destroy = async(request, response) => {
-
-    console.log(request.body.id)
     try {
         const dataSave = {
             deleted_at : Date.now()

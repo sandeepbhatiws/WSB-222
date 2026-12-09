@@ -227,6 +227,10 @@ exports.update = async(request, response) => {
 
         dataSave.updated_at = Date.now()
 
+        if(request?.file){
+            dataSave.image = request.file.filename
+        }
+
         whyChooseUsModal.updateOne({
             _id : request.params.id
         }, {
