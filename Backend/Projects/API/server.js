@@ -14,6 +14,8 @@ server.use(express.urlencoded({
 server.use(bodyParser.json());
 server.use(cors());
 
+server.use('/uploads', express.static('uploads'));
+
 server.get('/', (request, response) => {
     response.send('Server is working !!')
 })
@@ -22,6 +24,10 @@ server.get('/', (request, response) => {
 require('./src/Routes/Admin/materialRoutes.js')(server);
 require('./src/Routes/Admin/whyChooseUsRoutes.js')(server);
 require('./src/Routes/Admin/colorRoutes.js')(server);
+require('./src/Routes/Admin/categoryRoutes.js')(server);
+require('./src/Routes/Admin/subCategoryRoutes.js')(server);
+require('./src/Routes/Admin/subSubCategoryRoutes.js')(server);
+require('./src/Routes/Admin/productRoutes.js')(server);
 
 
 // Website

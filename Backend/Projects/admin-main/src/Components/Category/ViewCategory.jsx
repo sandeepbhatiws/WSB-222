@@ -1,13 +1,50 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from 'react'
 import { FaFilter, FaEdit } from "react-icons/fa";
 import { MdOutlineClose } from "react-icons/md";
 import { Link } from "react-router-dom";
 import iziToast from "izitoast";
+import axios from 'axios';
+import ResponsivePagination from 'react-responsive-pagination';
+import 'react-responsive-pagination/themes/classic-light-dark.css';
 
 export default function ViewCategory() {
   const [openFilter, setOpenFilter] = useState(false);
-  const [filterData, setFilterData] = useState({});
-  const [selectedRecord, setSelectedRecord] = useState([]);
+  const [filterData, setFilterData] = useState({})
+  const [categories, setCategories] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [selectedRecord, setSelectedRecord] = useState([])
+  const [apiStatus, setApiStatus] = useState(true);
+  const [imagePath, setImagePath] = useState('')
+
+  useEffect(() => {
+    axios.post(`${import.meta.env.VITE_API_URL}categories/view`, {
+      name: filterData?.name,
+      page: currentPage,
+    })
+      .then((result) => {
+        if (result.data._status) {
+          setImagePath(result.data._image_url)
+          setCategories(result.data._data);
+          setTotalPages(result.data._paginate.total_pages)
+        } else {
+          iziToast.error({
+            title: "Error",
+            message: result.data._message,
+            position: "topRight",
+          });
+          setCategories([]);
+          setTotalPages(0)
+        }
+      })
+      .catch(() => {
+        iziToast.error({
+          title: "Error",
+          message: "Something went wrong.",
+          position: "topRight",
+        });
+      })
+  }, [filterData, currentPage, apiStatus])
 
   const applyFilter = (e) => {
     e.preventDefault();
@@ -16,54 +53,84 @@ export default function ViewCategory() {
       name: e.target.name.value,
     };
 
+    setCurrentPage(1)
     setFilterData(obj);
-
-    iziToast.success({
-      title: "Success",
-      message: "Filter applied successfully!",
-      position: "topRight",
-    });
-  };
-
-  const clearFilter = () => {
-    setFilterData({});
-
-    iziToast.info({
-      title: "Cleared",
-      message: "All filters removed",
-      position: "topRight",
-    });
   };
 
   const SingleCheckSelect = (id) => {
     if (selectedRecord.includes(id)) {
-      let finalData = selectedRecord.filter((v) => v != id);
-      setSelectedRecord(finalData);
+      let finalData = selectedRecord.filter((v) => v !== id)
+      setSelectedRecord(finalData)
+      // console.log(finalData);
     } else {
-      let finalData = [...selectedRecord, id];
-      setSelectedRecord(finalData);
+      let finalData = [...selectedRecord, id]
+      setSelectedRecord(finalData)
+      // console.log([...selectedRecord, id])
     }
-  };
+  }
+
+  const selectAllRecords = () => {
+
+    if (selectedRecord.length == categories.length) {
+      setSelectedRecord([]);
+    } else {
+      var ids = [];
+      categories.forEach((v) => {
+        ids.push(v._id)
+      })
+
+      setSelectedRecord(ids)
+    }
+  }
 
   const changeStatus = () => {
     if (selectedRecord.length > 0) {
-      iziToast.success({
-        title: "Success",
-        message: "Status changed successfully",
-        position: "topRight",
-      });
-      setSelectedRecord([]);
+
+      axios.post(`${import.meta.env.VITE_API_URL}categories/change-status`, {
+        id: selectedRecord,
+      })
+        .then((result) => {
+          if (result.data._status) {
+
+            setApiStatus(!apiStatus)
+            setSelectedRecord([]);
+            iziToast.success({
+              title: "Success",
+              message: result.data._message,
+              position: "topRight",
+            });
+
+          } else {
+            iziToast.error({
+              title: "Error",
+              message: result.data._message,
+              position: "topRight",
+            });
+          }
+        })
+        .catch(() => {
+          iziToast.error({
+            title: "Error",
+            message: "Something went wrong.",
+            position: "topRight",
+          });
+        })
+
     } else {
+
       iziToast.error({
-        title: "No Selection",
-        message: "Please select at least one record.",
+        title: "Error",
+        message: "Please select at least one categories to change status.",
         position: "topRight",
       });
+
     }
-  };
+  }
 
   const deleteRecords = () => {
+
     if (selectedRecord.length > 0) {
+
       iziToast.question({
         timeout: 20000,
         close: true,
@@ -71,44 +138,74 @@ export default function ViewCategory() {
         displayMode: "once",
         id: "delete-confirm",
         zindex: 999999,
-        title: "Are you sure?",
-        message: "Do you really want to delete selected records? This action cannot be undone.",
+        title: "Confirm Delete",
+        message: "Do you really want to delete selected categories? This action cannot be undone.",
         position: "center",
         buttons: [
           [
-            "<button><b>YES</b></button>",
+            "<button><b>YES, Delete</b></button>",
             function (instance, toast) {
-              setSelectedRecord([]);
-              iziToast.success({
-                title: "Deleted",
-                message: "Selected records have been deleted successfully.",
-                position: "topRight",
-              });
+
+              axios.post(`${import.meta.env.VITE_API_URL}categories/delete`, {
+                id: selectedRecord,
+              })
+                .then((result) => {
+                  if (result.data._status) {
+
+                    setApiStatus(!apiStatus)
+                    setCurrentPage(1)
+                    setSelectedRecord([]);
+                    iziToast.success({
+                      title: "Success",
+                      message: result.data._message,
+                      position: "topRight",
+                    });
+
+                  } else {
+                    iziToast.error({
+                      title: "Error",
+                      message: result.data._message,
+                      position: "topRight",
+                    });
+                  }
+                })
+                .catch(() => {
+                  iziToast.error({
+                    title: "Error",
+                    message: "Something went wrong.",
+                    position: "topRight",
+                  });
+                })
+
               instance.hide({ transitionOut: "fadeOut" }, toast);
+
             },
-            true,
+            true
           ],
           [
-            "<button>NO</button>",
+            "<button>Cancel</button>",
             function (instance, toast) {
-              iziToast.info({
-                title: "Cancelled",
-                message: "Delete action cancelled.",
-                position: "topRight",
-              });
               instance.hide({ transitionOut: "fadeOut" }, toast);
-            },
-          ],
-        ],
-      });
+            }
+          ]
+        ]
+      })
+
     } else {
+
       iziToast.error({
         title: "No Selection",
-        message: "Please select at least one record to delete.",
+        message: "Please select at least one category to delete.",
         position: "topRight",
       });
+
     }
-  };
+
+  }
+
+  const clearFilter = () => {
+    
+  }
 
   return (
     <>
@@ -249,60 +346,45 @@ export default function ViewCategory() {
                 <tbody>
 
                   {/* Row 1 */}
-                  <tr className="bg-white border-b">
-                    <td className="px-2 py-4">
-                      <input
-                        type="checkbox"
-                        onClick={() => SingleCheckSelect(1)}
-                        checked={selectedRecord.includes(1)}
-                        className="w-4 h-4 text-indigo-600 cursor-pointer"
-                      />
-                    </td>
-                    <td className="px-2 py-4">1</td>
-                    <td className="px-2 py-4">Red</td>
-                    <td className="px-2 py-4">
-                      <img
-                        className="w-[50px] rounded"
-                        src="https://www.wscubetech.com/_next/image?url=https%3A%2F%2Fdeen3evddmddt.cloudfront.net%2Fimages%2Fhome-images%2Fjaipur-center.png&w=256&q=75"
-                        alt=""
-                      />
-                    </td>
-                    <td className="px-2 py-4">1</td>
-                    <td className="px-2 py-4 text-green-600 font-semibold">Active</td>
-                    <td className="px-2 py-4">
-                      <Link>
-                        <FaEdit className="text-[gold] text-xl" />
-                      </Link>
-                    </td>
-                  </tr>
-
-                  {/* Row 2 */}
-                  <tr className="bg-white border-b">
-                    <td className="px-2 py-4">
-                      <input
-                        type="checkbox"
-                        onClick={() => SingleCheckSelect(2)}
-                        checked={selectedRecord.includes(2)}
-                        className="w-4 h-4 text-indigo-600 cursor-pointer"
-                      />
-                    </td>
-                    <td className="px-2 py-4">2</td>
-                    <td className="px-2 py-4">Red</td>
-                    <td className="px-2 py-4">
-                      <img
-                        className="w-[50px] rounded"
-                        src="https://www.wscubetech.com/_next/image?url=https%3A%2F%2Fdeen3evddmddt.cloudfront.net%2Fimages%2Fhome-images%2Fjaipur-center.png&w=256&q=75"
-                        alt=""
-                      />
-                    </td>
-                    <td className="px-2 py-4">2</td>
-                    <td className="px-2 py-4 text-red-600 font-bold">Inactive</td>
-                    <td className="px-2 py-4">
-                      <Link>
-                        <FaEdit className="text-[gold] text-xl" />
-                      </Link>
-                    </td>
-                  </tr>
+                  {
+                    categories.map((v,i) => {
+                      return (
+                        <tr className="bg-white border-b">
+                          <td className="px-2 py-4">
+                            <input
+                              type="checkbox"
+                              onClick={() => SingleCheckSelect(1)}
+                              checked={selectedRecord.includes(1)}
+                              className="w-4 h-4 text-indigo-600 cursor-pointer"
+                            />
+                          </td>
+                          <td className="px-2 py-4">1</td>
+                          <td className="px-2 py-4">{v.name}</td>
+                          <td className="px-2 py-4">
+                          {
+                              v.image 
+                              ?
+                              <img
+                                className="w-[50px] rounded"
+                                src={ imagePath+v.image }
+                                alt=""
+                            />
+                              :
+                              'N/A'
+                          }
+                            
+                          </td>
+                          <td className="px-2 py-4">1</td>
+                          <td className="px-2 py-4 text-green-600 font-semibold">Active</td>
+                          <td className="px-2 py-4">
+                            <Link>
+                              <FaEdit className="text-[gold] text-xl" />
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  }
 
                 </tbody>
               </table>

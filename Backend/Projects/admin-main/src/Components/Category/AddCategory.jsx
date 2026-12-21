@@ -1,19 +1,144 @@
-import React, { useState } from 'react'
+import axios from 'axios';
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom';
+import iziToast from "izitoast";
 import { MdOutlineDriveFolderUpload } from "react-icons/md";
 
 export default function AddCategory() {
 
-    let [errors, setErrors] = useState([]);
+    const [categoryId, setCategoryId] = useState('');
+    const [categoryDetails, setCategoryDetails] = useState('');
     let [SelectedImage, setSelectedImage] = useState("");
+
+    const params = useParams();
+    const navigate = useNavigate();
 
     let handleimagechange = (event) => {
         const file = event.target.files[0];
         if (file) {
             const reader = new FileReader();
+
+            console.log(reader)
+
             reader.onloadend = () => {
                 setSelectedImage(reader.result);
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    useEffect(() => {
+        if (params?.id) {
+            setCategoryId(params.id);
+
+            axios.post(`${import.meta.env.VITE_API_URL}categories/details/${params.id}`)
+                .then((result) => {
+                    if (result.data._status) {
+                        setCategoryDetails(result.data._data);
+
+                        if(result.data._data.image){
+                            setSelectedImage(result.data._image_url+result.data._data.image)
+                        }
+                    } else {
+                        iziToast.error({
+                            title: "Error",
+                            message: result.data._message,
+                            position: "topRight",
+                        });
+                    }
+                })
+                .catch(() => {
+                    iziToast.error({
+                        title: "Error",
+                        message: "Something went wrong.",
+                        position: "topRight",
+                    });
+                })
+        }
+    }, [params]);
+
+    let [errors, setErrors] = useState([]);
+
+    let formhandler = (event) => {
+        event.preventDefault();
+
+        let form = event.target;
+        let fields = form.querySelectorAll('input')
+
+        let newErrors = [];
+
+        fields.forEach((field) => {
+            if (!field.value.trim() && field.name != 'image') {
+                newErrors.push(field.name);
+            }
+        });
+
+        if(!SelectedImage){
+            newErrors.push('image')
+        }
+
+        newErrors = [...new Set(newErrors)];
+        setErrors(newErrors);
+
+        console.log(newErrors);
+
+        if (newErrors.length === 0) {
+
+            if (categoryId) {
+                // Update
+                axios.put(`${import.meta.env.VITE_API_URL}categories/update/${categoryId}`, event.target)
+                    .then((result) => {
+                        if (result.data._status) {
+                            iziToast.success({
+                                title: "Success",
+                                message: result.data._message,
+                                position: "topRight",
+                            });
+                            event.target.reset()
+                            navigate('/category/view')
+                        } else {
+                            iziToast.error({
+                                title: "Error",
+                                message: result.data._message,
+                                position: "topRight",
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        iziToast.error({
+                            title: "Error",
+                            message: "Something went wrong.",
+                            position: "topRight",
+                        });
+                    })
+            } else {
+                // Create
+                axios.post(`${import.meta.env.VITE_API_URL}categories/create`, event.target)
+                    .then((result) => {
+                        if (result.data._status) {
+                            iziToast.success({
+                                title: "Success",
+                                message: result.data._message,
+                                position: "topRight",
+                            });
+                            event.target.reset()
+                            navigate('/category/view')
+                        } else {
+                            iziToast.error({
+                                title: "Error",
+                                message: result.data._message,
+                                position: "topRight",
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        iziToast.error({
+                            title: "Error",
+                            message: "Something went wrong.",
+                            position: "topRight",
+                        });
+                    })
+            }
         }
     };
 
@@ -30,33 +155,6 @@ export default function AddCategory() {
 
             let updated = errors.filter((v) => v !== fieldName);
             setErrors(updated);
-
-        }
-    };
-
-    let formhandler = (event) => {
-        event.preventDefault();
-
-        let form = event.target;
-        let fields = form.querySelectorAll('input , textarea')
-
-        let newErrors = [];
-
-        fields.forEach((field) => {
-            if (!field.value.trim()) {
-                newErrors.push(field.name);
-            }
-        });
-
-        if (!SelectedImage) {
-            newErrors.push("image");
-        }
-
-        newErrors = [...new Set(newErrors)];
-        setErrors(newErrors);
-
-        if (newErrors.length === 0) {
-            event.target.reset()
         }
     };
 
@@ -71,7 +169,11 @@ export default function AddCategory() {
                         <li>/</li>
                         <li><a className="text-md font-medium hover:text-indigo-600">Category</a></li>
                         <li>/</li>
-                        <li className="font-semibold text-gray-900">Add Category</li>
+                        <li className="font-semibold text-gray-900">
+                            {
+                                categoryId ? 'Update Category' : 'Add Category'
+                            }
+                        </li>
                     </ol>
                 </nav>
 
@@ -84,9 +186,9 @@ export default function AddCategory() {
                         <h3 className="text-[24px] font-semibold 
                         bg-gradient-to-r from-indigo-600 to-indigo-500
                         py-3 px-5 rounded-t-lg text-white border border-indigo-500">
-
-                            Add New Category
-
+                            {
+                                categoryId ? 'Update Category' : 'Add Category'
+                            }
                         </h3>
 
 
@@ -131,6 +233,7 @@ export default function AddCategory() {
 
                                     <input
                                         type="file"
+                                        name='image'
                                         accept="image/*"
                                         onChange={handleimagechange}
                                         className="absolute inset-0 z-10 opacity-0 cursor-pointer"
@@ -138,7 +241,7 @@ export default function AddCategory() {
                                 </div>
 
                                 {errors.includes("image") && (
-                                    <p className="text-red-600 text-sm mt-1">image is required</p>
+                                    <p className="text-red-600 text-sm mt-1">Image is required</p>
                                 )}
                             </div>
 
@@ -156,6 +259,7 @@ export default function AddCategory() {
                                     <input
                                         type="text"
                                         name="name"
+                                        defaultValue={categoryDetails.name}
                                         autoComplete="off"
                                         onKeyUp={ErrorHandler}
                                         className="text-[17px] border border-slate-300 text-gray-900 rounded-lg 
@@ -183,6 +287,7 @@ export default function AddCategory() {
                                     <input
                                         type="number"
                                         name="order"
+                                        defaultValue={categoryDetails.order}
                                         min={1}
                                         autoComplete="off"
                                         className="text-[17px] border border-slate-300 text-gray-900 rounded-lg 
@@ -190,6 +295,12 @@ export default function AddCategory() {
                                         block w-full py-2.5 px-3"
                                         placeholder="Enter order number"
                                     />
+
+                                    {errors.includes("order") && (
+                                        <p className="text-red-600 text-sm mt-1">
+                                            Order is required
+                                        </p>
+                                    )}
 
                                 </div>
 
@@ -203,7 +314,9 @@ export default function AddCategory() {
                                         focus:ring-4 focus:ring-indigo-300
                                         font-medium rounded-lg text-md px-6 py-2.5 shadow-sm transition-all"
                                     >
-                                        Submit
+                                        {
+                                            categoryId ? 'Update' : 'Submit'
+                                        }
                                     </button>
 
                                 </div>

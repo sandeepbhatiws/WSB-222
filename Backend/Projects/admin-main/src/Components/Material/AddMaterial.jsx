@@ -1,15 +1,39 @@
+import axios from 'axios';
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import iziToast from "izitoast";
 
 export default function AddMaterial() {
 
   const [materialId, setMaterialId] = useState('');
+  const [materialDetails, setMaterialDetails] = useState('');
 
   const params = useParams();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (params?.id) {
       setMaterialId(params.id);
+
+      axios.post(`${import.meta.env.VITE_API_URL}material/details/${params.id}`)
+        .then((result) => {
+          if (result.data._status) {
+            setMaterialDetails(result.data._data);
+          } else {
+            iziToast.error({
+              title: "Error",
+              message: result.data._message,
+              position: "topRight",
+            });
+          }
+        })
+        .catch(() => {
+          iziToast.error({
+            title: "Error",
+            message: "Something went wrong.",
+            position: "topRight",
+          });
+        })
     }
   }, [params]);
 
@@ -33,7 +57,70 @@ export default function AddMaterial() {
     setErrors(newErrors);
 
     if (newErrors.length === 0) {
-      event.target.reset()
+
+      if (materialId) {
+        // Update
+        axios.put(`${import.meta.env.VITE_API_URL}material/update/${materialId}`, {
+          name: event.target.material_name.value,
+          order: event.target.material_order.value,
+        })
+          .then((result) => {
+            if (result.data._status) {
+              iziToast.success({
+                title: "Success",
+                message: result.data._message,
+                position: "topRight",
+              });
+              event.target.reset()
+              navigate('/material/view')
+            } else {
+              iziToast.error({
+                title: "Error",
+                message: result.data._message,
+                position: "topRight",
+              });
+            }
+          })
+          .catch(() => {
+            iziToast.error({
+              title: "Error",
+              message: "Something went wrong.",
+              position: "topRight",
+            });
+          })
+      } else {
+        // Create
+        axios.post(`${import.meta.env.VITE_API_URL}material/create`, {
+          name: event.target.material_name.value,
+          order: event.target.material_order.value,
+        })
+          .then((result) => {
+            if (result.data._status) {
+              iziToast.success({
+                title: "Success",
+                message: result.data._message,
+                position: "topRight",
+              });
+              event.target.reset()
+              navigate('/material/view')
+            } else {
+              iziToast.error({
+                title: "Error",
+                message: result.data._message,
+                position: "topRight",
+              });
+            }
+          })
+          .catch(() => {
+            iziToast.error({
+              title: "Error",
+              message: "Something went wrong.",
+              position: "topRight",
+            });
+          })
+      }
+
+
     }
   };
 
@@ -118,6 +205,7 @@ export default function AddMaterial() {
                 <input
                   type="text"
                   name="material_name"
+                  defaultValue={materialDetails.name}
                   autoComplete="off"
                   onKeyUp={ErrorHandler}
                   className="text-[17px] border border-slate-300 text-gray-900 rounded-lg 
@@ -143,6 +231,7 @@ export default function AddMaterial() {
                 <input
                   type="number"
                   name="material_order"
+                  defaultValue={materialDetails.order}
                   onKeyUp={ErrorHandler}
                   min={1}
                   autoComplete='off'
@@ -168,10 +257,10 @@ export default function AddMaterial() {
               >
                 {
                   materialId
-                  ?
-                  'Update'
-                  :
-                  'Submit'
+                    ?
+                    'Update'
+                    :
+                    'Submit'
                 }
               </button>
 

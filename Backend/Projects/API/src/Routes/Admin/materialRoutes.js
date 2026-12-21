@@ -15,7 +15,7 @@ module.exports = app => {
 
     router.post('/change-status', changeStatus);
 
-    router.delete('/delete', destroy);
+    router.post('/delete', destroy);
 
     app.use('/api/admin-panel/material', router);
 }

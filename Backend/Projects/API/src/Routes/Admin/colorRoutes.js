@@ -17,7 +17,7 @@ module.exports = app => {
 
     router.post('/change-status', upload.none(), changeStatus);
 
-    router.delete('/delete', upload.none(), destroy);
+    router.post('/delete', upload.none(), destroy);
 
     app.use('/api/admin-panel/colors', router);
 }

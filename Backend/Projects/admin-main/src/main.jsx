@@ -18,6 +18,7 @@ import AddSubSubCategory from './Components/SubSubCategory/AddSubSubCategory'
 import ViewSubSubCategory from './Components/SubSubCategory/ViewSubSubCategory'
 import AddProduct from './Components/Product/AddProduct'
 import ViewProducts from './Components/Product/ViewProducts'
+import ProductDetails from './Components/Product/ProductDetails'
 import AddTestimonial from './Components/Testimonial/AddTestimonial'
 import ViewTestimonial from './Components/Testimonial/ViewTestimonial'
 import AddWhyChooseUs from './Components/WhyChooseUs/AddWhyChooseUs'
@@ -43,9 +44,11 @@ createRoot(document.getElementById('root')).render(
         <Route path='category'>
           <Route path='add' element={<AddCategory />} />
           <Route path='view' element={<ViewCategory />} />
+          <Route path='edit/:id' element={<AddCategory />} />
         </Route>
         <Route path='sub-category'>
           <Route path='add' element={<AddSubCategory />} />
+          <Route path='edit/:id' element={<AddSubCategory />} />
           <Route path='view' element={<ViewSubCattegory />} />
         </Route>
         <Route path='sub-sub-category'>
@@ -53,8 +56,11 @@ createRoot(document.getElementById('root')).render(
           <Route path='view' element={<ViewSubSubCategory />} />
         </Route>
         <Route path='product'>
-          <Route path='add' element={<AddProduct />} />
+          {/* Different keys, so that the form is reset when we move from edit to add */}
+          <Route path='add' element={<AddProduct key='add' />} />
+          <Route path='edit/:id' element={<AddProduct key='edit' />} />
           <Route path='view' element={<ViewProducts />} />
+          <Route path='details/:id' element={<ProductDetails />} />
         </Route>
         <Route path='testimonial'>
           <Route path='add' element={<AddTestimonial />} />

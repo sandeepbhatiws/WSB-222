@@ -4,6 +4,13 @@ var schema = new mongoose.Schema({
     name : {
         type : String,
         required : [true, 'Name is required.'],
+        validate: {
+            validator: async function(v) {
+                const name = await this.constructor.findOne({ name: v, deleted_at : null });
+                return !name;
+            },
+            message: `The specified name is already in use.`
+        }
     },
     code : {
         type : String,

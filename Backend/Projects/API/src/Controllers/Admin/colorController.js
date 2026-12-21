@@ -81,6 +81,14 @@ exports.view = async(request, response) => {
         andCondition.push({ name : name })
     }
 
+    if(request.body?.status){
+        orCondition.push({ status : request.body?.status })
+    }
+
+    if(request.body?.id){
+        orCondition.push({ _id : request.body?.id })
+    }
+
     var filter = { $and : andCondition }
 
     if(orCondition.length > 0){
