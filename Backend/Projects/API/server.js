@@ -31,7 +31,7 @@ require('./src/Routes/Admin/productRoutes.js')(server);
 
 
 // Website
-
+require('./src/Routes/Website/userRoutes.js')(server);
 
 // Application
 
