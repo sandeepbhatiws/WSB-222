@@ -34,6 +34,9 @@ export default function AddMaterial() {
             position: "topRight",
           });
         })
+    } else {
+      setMaterialDetails('')
+      setMaterialId('')
     }
   }, [params]);
 
