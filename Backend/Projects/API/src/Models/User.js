@@ -17,6 +17,14 @@ var schema = new mongoose.Schema({
         type : String,
         required : [true, 'Password is required.'],
     },
+    reset_password_token : {
+        type : String,
+        select : false
+    },
+    reset_password_expires : {
+        type : Date,
+        select : false
+    },
     gender : {
         type : String,
         default : '',

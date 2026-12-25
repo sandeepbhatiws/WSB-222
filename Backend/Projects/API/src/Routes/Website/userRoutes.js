@@ -4,6 +4,7 @@ const upload = multer({ dest: 'uploads/users/' })
 const crypto = require('crypto')
 const path = require('path');
 const { register, login, viewProfile, updatProfile, changePassword, forgotPassword, resetPassword } = require('../../Controllers/Website/userController');
+const checkToken = require('../../Middleware/Website/tokenCheck');
 
 const router = express.Router();
 
@@ -28,11 +29,11 @@ module.exports = app => {
 
     router.post('/login', upload.none(), login);
 
-    router.post('/view-profile', upload.none(), viewProfile);
+    router.post('/view-profile', upload.none(), checkToken, viewProfile);
 
-    router.put('/update-profile', uploads.single('image'), updatProfile);
+    router.put('/update-profile', checkToken, uploads.single('image'), updatProfile);
 
-    router.put('/change-password', upload.none(), changePassword);
+    router.put('/change-password', upload.none(), checkToken, changePassword);
 
     router.post('/forgot-password', upload.none(), forgotPassword);
 
