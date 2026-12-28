@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn how to manage state and side effects in React functional components with useState and useEffect.">
+  <title>Mastering React Hooks | Inkwell</title>
+
+  <!-- Google Font: Inter + JetBrains Mono for code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (official Play CDN - no build step needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body class="bg-white font-sans text-slate-900 antialiased">
+
+  <!-- ========== NAVBAR (reusable component) ========== -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">
+        <span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+          <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">Ink<span class="text-indigo-600">well</span></span>
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="hidden items-center gap-8 text-sm font-medium md:flex">
+        <li><a href="index.html" class="text-slate-600 transition hover:text-indigo-600">Home</a></li>
+        <li><a href="blogs.html" aria-current="page" class="text-indigo-600">Blogs</a></li>
+        <li><a href="index.html#featured" class="text-slate-600 transition hover:text-indigo-600">Featured</a></li>
+        <li><a href="index.html#categories" class="text-slate-600 transition hover:text-indigo-600">Categories</a></li>
+      </ul>
+
+      <!-- Desktop actions -->
+      <div class="hidden items-center gap-2 md:flex">
+        <a href="login.html" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">Log in</a>
+        <a href="register.html" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Get Started</a>
+      </div>
+
+      <!-- Mobile menu: <details> opens and closes without any JavaScript -->
+      <details class="group relative md:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-center rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+          <span class="sr-only">Toggle menu</span>
+          <svg class="size-6 group-open:hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          <svg class="hidden size-6 group-open:block" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </summary>
+        <div class="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+          <ul class="space-y-1 text-sm font-medium">
+            <li><a href="index.html" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Home</a></li>
+            <li><a href="blogs.html" aria-current="page" class="block rounded-lg bg-indigo-50 px-3 py-2 text-indigo-600">Blogs</a></li>
+            <li><a href="index.html#featured" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Featured</a></li>
+            <li><a href="index.html#categories" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Categories</a></li>
+          </ul>
+          <div class="mt-3 grid gap-2 border-t border-slate-100 pt-3">
+            <a href="login.html" class="rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Log in</a>
+            <a href="register.html" class="rounded-lg bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-700">Get Started</a>
+          </div>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <main>
+    <div class="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 lg:px-8">
+
+      <!-- ========== BREADCRUMB ========== -->
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li><a href="index.html" class="transition hover:text-indigo-600">Home</a></li>
+          <li aria-hidden="true"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></li>
+          <li><a href="blogs.html" class="transition hover:text-indigo-600">Blogs</a></li>
+          <li aria-hidden="true"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></li>
+          <li><a href="blogs.html" class="transition hover:text-indigo-600">React</a></li>
+          <li aria-hidden="true"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></li>
+          <li aria-current="page" class="max-w-[14rem] truncate font-medium text-slate-900 sm:max-w-none">Mastering React Hooks</li>
+        </ol>
+      </nav>
+
+      <!-- Two-column layout: article (left) + sticky sidebar (right, desktop only) -->
+      <div class="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="min-w-0">
+
+          <!-- ========== ARTICLE ========== -->
+          <article>
+            <!-- Article header -->
+            <header class="max-w-3xl">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <a href="blogs.html" class="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 ring-1 ring-indigo-600/10 transition hover:bg-indigo-100">React</a>
+                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                  <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                  12 min read
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                  <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+                  <time datetime="2026-10-18">October 18, 2026</time>
+                </span>
+              </div>
+
+              <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-tight">
+                Mastering React Hooks: A Practical Guide to useState and useEffect
+              </h1>
+              <p class="mt-4 text-lg leading-relaxed text-slate-600 sm:text-xl">
+                Learn how to manage state and side effects in functional components with clear examples, common pitfalls, and best practices you can use today.
+              </p>
+
+              <!-- Author row -->
+              <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-5">
+                <div class="flex items-center gap-4">
+                  <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Aarav Sharma" class="size-12 rounded-full object-cover ring-2 ring-indigo-100">
+                  <div>
+                    <p class="font-semibold text-slate-900">
+                      Aarav Sharma
+                      <span class="mx-1 text-slate-300" aria-hidden="true">&middot;</span>
+                      <a href="#" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Follow</a>
+                    </p>
+                    <p class="text-sm text-slate-500">Senior Frontend Engineer &middot; 42 articles</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" aria-label="Save article" class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/></svg>
+                  </button>
+                  <button type="button" aria-label="Share article" class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <!-- Featured image -->
+            <figure class="mt-10">
+              <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=1600&q=80" alt="React code displayed on a laptop screen" class="aspect-[16/9] w-full rounded-3xl bg-slate-100 object-cover shadow-lg">
+              <figcaption class="mt-3 text-center text-sm text-slate-500">Hooks let functional components hold state and react to changes &mdash; no classes required.</figcaption>
+            </figure>
+
+            <!-- Article body -->
+            <div class="mt-12 max-w-3xl text-base leading-8 text-slate-700 sm:text-lg">
+
+              <h2 id="introduction" class="scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Introduction</h2>
+              <p class="mt-4">
+                When React introduced Hooks, it changed the way we write components forever. Before Hooks, if you needed state or lifecycle methods, you had to convert your function into a class. Today, almost every modern React codebase is built entirely with functional components and Hooks.
+              </p>
+              <p class="mt-6">
+                In this guide we will focus on the two Hooks you will use most often: <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useState</code> and <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useEffect</code>. By the end, you will know how they work, when to use them, and which mistakes to avoid.
+              </p>
+
+              <h2 id="what-are-hooks" class="mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">What Are React Hooks?</h2>
+              <p class="mt-4">
+                Hooks are special functions that let you &ldquo;hook into&rdquo; React features such as state and lifecycle from a function component. Every Hook starts with the word <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">use</code>, and they all follow two simple rules:
+              </p>
+              <ul class="mt-6 list-disc space-y-2 pl-6 marker:text-indigo-500">
+                <li><strong class="font-semibold text-slate-900">Only call Hooks at the top level.</strong> Never call them inside loops, conditions or nested functions.</li>
+                <li><strong class="font-semibold text-slate-900">Only call Hooks from React functions.</strong> Use them inside components or your own custom Hooks, not in regular JavaScript functions.</li>
+              </ul>
+
+              <blockquote class="mt-8 rounded-r-2xl border-l-4 border-indigo-500 bg-indigo-50/70 py-5 pl-6 pr-5">
+                <p class="text-lg font-medium italic leading-relaxed text-slate-800">&ldquo;Hooks let you use state and other React features without writing a class.&rdquo;</p>
+                <footer class="mt-2 text-sm font-semibold not-italic text-indigo-700">&mdash; React documentation</footer>
+              </blockquote>
+
+              <h2 id="usestate" class="mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Managing State with useState</h2>
+              <p class="mt-4">
+                <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useState</code> lets a component remember a value between renders. It returns an array with two items: the current value and a function to update it. Here is the classic counter example:
+              </p>
+
+              <!-- Code block -->
+              <div class="mt-6 overflow-hidden rounded-2xl bg-slate-900 shadow-lg ring-1 ring-slate-900/10">
+                <div class="flex items-center justify-between border-b border-white/10 bg-slate-800/60 px-4 py-2.5">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="size-3 rounded-full bg-red-400"></span>
+                    <span class="size-3 rounded-full bg-amber-400"></span>
+                    <span class="size-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="font-mono text-xs text-slate-400">Counter.jsx</span>
+                </div>
+                <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code class="font-mono">import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;You clicked {count} times&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+        Click me
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;</code></pre>
+              </div>
+
+              <h3 class="mt-8 text-xl font-semibold text-slate-900">Use the functional update form</h3>
+              <p class="mt-4">
+                When the new state depends on the previous state, pass a function to the setter instead of a value. React will always give you the latest state, even when several updates happen in quick succession.
+              </p>
+
+              <!-- Code block -->
+              <div class="mt-6 overflow-hidden rounded-2xl bg-slate-900 shadow-lg ring-1 ring-slate-900/10">
+                <div class="flex items-center justify-between border-b border-white/10 bg-slate-800/60 px-4 py-2.5">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="size-3 rounded-full bg-red-400"></span>
+                    <span class="size-3 rounded-full bg-amber-400"></span>
+                    <span class="size-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="font-mono text-xs text-slate-400">example.js</span>
+                </div>
+                <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code class="font-mono">// May use a stale value
+setCount(count + 1);
+
+// Always uses the latest value
+setCount((prevCount) =&gt; prevCount + 1);</code></pre>
+              </div>
+
+              <h2 id="useeffect" class="mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Handling Side Effects with useEffect</h2>
+              <p class="mt-4">
+                A <em>side effect</em> is anything that reaches outside your component: fetching data, setting up a timer, or updating the document title. <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useEffect</code> runs this kind of code <strong class="font-semibold text-slate-900">after</strong> React has updated the screen.
+              </p>
+
+              <!-- Code block -->
+              <div class="mt-6 overflow-hidden rounded-2xl bg-slate-900 shadow-lg ring-1 ring-slate-900/10">
+                <div class="flex items-center justify-between border-b border-white/10 bg-slate-800/60 px-4 py-2.5">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="size-3 rounded-full bg-red-400"></span>
+                    <span class="size-3 rounded-full bg-amber-400"></span>
+                    <span class="size-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="font-mono text-xs text-slate-400">UserList.jsx</span>
+                </div>
+                <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code class="font-mono">import { useState, useEffect } from "react";
+
+function UserList() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() =&gt; {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((response) =&gt; response.json())
+      .then((data) =&gt; {
+        setUsers(data);
+        setLoading(false);
+      });
+  }, []); // Empty array: run once after the first render
+
+  if (loading) return &lt;p&gt;Loading users...&lt;/p&gt;;
+
+  return (
+    &lt;ul&gt;
+      {users.map((user) =&gt; (
+        &lt;li key={user.id}&gt;{user.name}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+              </div>
+
+              <h3 class="mt-8 text-xl font-semibold text-slate-900">Understanding the dependency array</h3>
+              <p class="mt-4">The second argument to <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useEffect</code> controls when the effect runs:</p>
+              <ul class="mt-6 list-disc space-y-2 pl-6 marker:text-indigo-500">
+                <li><strong class="font-semibold text-slate-900">No array</strong> &mdash; the effect runs after <em>every</em> render.</li>
+                <li><strong class="font-semibold text-slate-900">Empty array <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">[]</code></strong> &mdash; the effect runs only once, after the first render.</li>
+                <li><strong class="font-semibold text-slate-900">Array with values <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">[userId]</code></strong> &mdash; the effect runs again whenever one of those values changes.</li>
+              </ul>
+
+              <h3 class="mt-8 text-xl font-semibold text-slate-900">Cleaning up after yourself</h3>
+              <p class="mt-4">If your effect starts something that keeps running, like a timer or a subscription, return a cleanup function. React calls it before the component is removed from the screen.</p>
+
+              <!-- Code block -->
+              <div class="mt-6 overflow-hidden rounded-2xl bg-slate-900 shadow-lg ring-1 ring-slate-900/10">
+                <div class="flex items-center justify-between border-b border-white/10 bg-slate-800/60 px-4 py-2.5">
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="size-3 rounded-full bg-red-400"></span>
+                    <span class="size-3 rounded-full bg-amber-400"></span>
+                    <span class="size-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="font-mono text-xs text-slate-400">Clock.jsx</span>
+                </div>
+                <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code class="font-mono">useEffect(() =&gt; {
+  const timer = setInterval(() =&gt; {
+    setTime(new Date());
+  }, 1000);
+
+  // Cleanup runs when the component unmounts
+  return () =&gt; clearInterval(timer);
+}, []);</code></pre>
+              </div>
+
+              <!-- Tip callout -->
+              <div class="mt-8 flex gap-4 rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                  <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg>
+                </span>
+                <div>
+                  <p class="font-semibold text-slate-900">Pro tip</p>
+                  <p class="mt-1 text-base leading-7 text-slate-700">Install <code class="rounded-md bg-white px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">eslint-plugin-react-hooks</code>. It warns you about missing dependencies and broken Hook rules before they turn into bugs.</p>
+                </div>
+              </div>
+
+              <h2 id="common-mistakes" class="mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Common Mistakes to Avoid</h2>
+              <p class="mt-4">Even experienced developers trip over these. Keep this list handy during code reviews:</p>
+              <ol class="mt-6 list-decimal space-y-3 pl-6 marker:font-semibold marker:text-indigo-600">
+                <li><strong class="font-semibold text-slate-900">Calling Hooks conditionally.</strong> React relies on the order of Hook calls, so an <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">if</code> statement around a Hook will break things.</li>
+                <li><strong class="font-semibold text-slate-900">Forgetting dependencies.</strong> If your effect uses a prop or state value, it belongs in the dependency array.</li>
+                <li><strong class="font-semibold text-slate-900">Mutating state directly.</strong> Always create a new array or object, for example <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">[...items, newItem]</code>.</li>
+                <li><strong class="font-semibold text-slate-900">Skipping cleanup.</strong> Timers and subscriptions that are never cleared cause memory leaks and strange bugs.</li>
+              </ol>
+
+              <h2 id="conclusion" class="mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Conclusion</h2>
+              <p class="mt-4">
+                <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useState</code> and <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useEffect</code> cover the vast majority of what you need to build interactive React apps. Master these two, follow the rules of Hooks, and you will be ready for more advanced patterns like <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useReducer</code>, <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-indigo-700">useContext</code> and custom Hooks.
+              </p>
+              <p class="mt-6">Happy coding, and let me know in the comments which Hook you would like me to cover next!</p>
+            </div>
+
+            <!-- Tags -->
+            <div class="mt-10 flex max-w-3xl flex-wrap items-center gap-2">
+              <span class="mr-1 text-sm font-medium text-slate-500">Tags:</span>
+              <a href="blogs.html" class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">#react</a>
+              <a href="blogs.html" class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">#hooks</a>
+              <a href="blogs.html" class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">#javascript</a>
+              <a href="blogs.html" class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">#frontend</a>
+              <a href="blogs.html" class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">#webdev</a>
+            </div>
+
+            <!-- Reactions bar (visual only) -->
+            <div class="mt-8 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Like button -->
+                <button type="button" aria-pressed="false" class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500">
+                  <svg class="size-5 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                  Like
+                  <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 transition group-hover:bg-rose-100 group-hover:text-rose-600">248</span>
+                </button>
+                <!-- Jump to comments -->
+                <a href="#comments" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                  <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>
+                  32 Comments
+                </a>
+              </div>
+
+              <!-- Share links -->
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium text-slate-500">Share:</span>
+                <a href="#" aria-label="Share on X" class="flex size-9 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-600">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+                </a>
+                <a href="#" aria-label="Share on LinkedIn" class="flex size-9 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-600">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                </a>
+                <a href="#" aria-label="Share on Facebook" class="flex size-9 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-600">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Author bio -->
+            <div class="mt-10 flex max-w-3xl flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
+              <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Aarav Sharma" class="size-20 shrink-0 rounded-2xl object-cover">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Written by</p>
+                <h2 class="mt-1 text-xl font-bold text-slate-900">Aarav Sharma</h2>
+                <p class="mt-2 text-base leading-7 text-slate-600">Senior Frontend Engineer at a fintech startup in Bengaluru. Aarav has been building with React since 2017 and loves turning tricky concepts into simple, practical tutorials.</p>
+                <div class="mt-4 flex flex-wrap gap-3">
+                  <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">Follow</a>
+                  <a href="blogs.html" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">View all articles</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Back to Blogs -->
+          <a href="blogs.html" class="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition-all hover:gap-3 hover:text-indigo-700">
+            <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            Back to Blogs
+          </a>
+
+          <!-- ========== COMMENTS ========== -->
+          <section id="comments" class="mt-12 max-w-3xl scroll-mt-24 border-t border-slate-200 pt-12" aria-labelledby="comments-heading">
+            <h2 id="comments-heading" class="text-2xl font-bold text-slate-900">Comments <span class="font-medium text-slate-400">(32)</span></h2>
+
+            <!-- Comment form (visual only - does not submit anywhere) -->
+            <form action="#" class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
+              <h3 class="text-lg font-semibold text-slate-900">Leave a comment</h3>
+              <p class="mt-1 text-sm text-slate-500">Your email address will not be published.</p>
+
+              <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="comment-name" class="block text-sm font-medium text-slate-700">Name</label>
+                  <input id="comment-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+                </div>
+                <div>
+                  <label for="comment-email" class="block text-sm font-medium text-slate-700">Email</label>
+                  <input id="comment-email" name="email" type="email" autocomplete="email" placeholder="jane@example.com" class="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="comment-message" class="block text-sm font-medium text-slate-700">Comment</label>
+                  <textarea id="comment-message" name="message" rows="5" placeholder="Share your thoughts..." class="mt-2 block w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100"></textarea>
+                </div>
+              </div>
+
+              <div class="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs text-slate-500">Please keep comments respectful and on topic.</p>
+                <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                  <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                  Post Comment
+                </button>
+              </div>
+            </form>
+
+            <!-- Comment list -->
+            <ul class="mt-10 space-y-8">
+
+              <!-- Comment -->
+              <li>
+                <article class="flex gap-4">
+                  <img src="https://randomuser.me/api/portraits/women/26.jpg" alt="Ishita Verma" class="size-11 shrink-0 rounded-full object-cover">
+                  <div class="min-w-0 flex-1">
+                    <div class="rounded-2xl rounded-tl-sm bg-slate-50 p-5 ring-1 ring-slate-100">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-semibold text-slate-900">Ishita Verma</h3>
+                        <time datetime="2026-10-19" class="text-xs text-slate-500">Oct 19, 2026</time>
+                      </div>
+                      <p class="mt-2 text-[15px] leading-7 text-slate-700">This is the clearest explanation of the dependency array I've read. The three-case breakdown finally made it click for me. Bookmarking this for my whole team!</p>
+                    </div>
+                    <div class="mt-2 flex items-center gap-5 pl-2 text-sm">
+                      <!-- Liked state example: filled heart + "Unlike" -->
+                      <button type="button" aria-pressed="true" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-rose-600 transition hover:text-rose-700">
+                        <svg class="size-4" fill="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                        Unlike <span class="text-rose-400">&middot; 25</span>
+                      </button>
+                      <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-indigo-600">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+                        Reply
+                      </button>
+                    </div>
+
+                    <!-- Nested reply -->
+                    <ul class="mt-6 space-y-6 border-l-2 border-indigo-100 pl-4 sm:pl-6">
+                      <li>
+                        <article class="flex gap-4">
+                          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Aarav Sharma" class="size-10 shrink-0 rounded-full object-cover">
+                          <div class="min-w-0 flex-1">
+                            <div class="rounded-2xl rounded-tl-sm bg-indigo-50/70 p-5 ring-1 ring-indigo-100">
+                              <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="flex items-center gap-2 font-semibold text-slate-900">
+                                  Aarav Sharma
+                                  <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Author</span>
+                                </h3>
+                                <time datetime="2026-10-19" class="text-xs text-slate-500">Oct 19, 2026</time>
+                              </div>
+                              <p class="mt-2 text-[15px] leading-7 text-slate-700">Thank you, Ishita! Glad the breakdown helped. I'm planning a follow-up on <code class="rounded bg-white px-1 font-mono text-[0.9em] text-indigo-700">useReducer</code> and custom Hooks next month.</p>
+                            </div>
+                            <div class="mt-2 flex items-center gap-5 pl-2 text-sm">
+                              <button type="button" aria-pressed="false" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-rose-600">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                                Like <span class="text-slate-400">&middot; 8</span>
+                              </button>
+                              <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-indigo-600">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+                                Reply
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      </li>
+                    </ul>
+                  </div>
+                </article>
+              </li>
+
+              <!-- Comment -->
+              <li>
+                <article class="flex gap-4">
+                  <img src="https://randomuser.me/api/portraits/men/11.jpg" alt="Daniel Brooks" class="size-11 shrink-0 rounded-full object-cover">
+                  <div class="min-w-0 flex-1">
+                    <div class="rounded-2xl rounded-tl-sm bg-slate-50 p-5 ring-1 ring-slate-100">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-semibold text-slate-900">Daniel Brooks</h3>
+                        <time datetime="2026-10-20" class="text-xs text-slate-500">Oct 20, 2026</time>
+                      </div>
+                      <p class="mt-2 text-[15px] leading-7 text-slate-700">Great article. One question: should I always use the functional update form of the setter, or only when the new state depends on the previous one?</p>
+                    </div>
+                    <div class="mt-2 flex items-center gap-5 pl-2 text-sm">
+                      <button type="button" aria-pressed="false" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-rose-600">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                        Like <span class="text-slate-400">&middot; 12</span>
+                      </button>
+                      <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-indigo-600">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+                        Reply
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </li>
+
+              <!-- Comment -->
+              <li>
+                <article class="flex gap-4">
+                  <img src="https://randomuser.me/api/portraits/women/50.jpg" alt="Fatima Khan" class="size-11 shrink-0 rounded-full object-cover">
+                  <div class="min-w-0 flex-1">
+                    <div class="rounded-2xl rounded-tl-sm bg-slate-50 p-5 ring-1 ring-slate-100">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-semibold text-slate-900">Fatima Khan</h3>
+                        <time datetime="2026-10-20" class="text-xs text-slate-500">Oct 20, 2026</time>
+                      </div>
+                      <p class="mt-2 text-[15px] leading-7 text-slate-700">The cleanup example with setInterval saved me. I had a memory leak in a dashboard component for weeks and never figured out why. Thanks for sharing!</p>
+                    </div>
+                    <div class="mt-2 flex items-center gap-5 pl-2 text-sm">
+                      <button type="button" aria-pressed="false" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-rose-600">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                        Like <span class="text-slate-400">&middot; 17</span>
+                      </button>
+                      <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-indigo-600">
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+                        Reply
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+
+            <div class="mt-10 text-center">
+              <button type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Load more comments</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ========== SIDEBAR (desktop only) ========== -->
+        <aside class="hidden lg:block">
+          <div class="sticky top-24 space-y-6">
+            <!-- Table of contents (plain anchor links) -->
+            <nav aria-label="Table of contents" class="rounded-2xl border border-slate-200 bg-white p-5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">On this page</p>
+              <ul class="mt-4 space-y-1 border-l border-slate-200 text-sm">
+                <li><a href="#introduction" class="-ml-px block border-l-2 border-indigo-600 py-1.5 pl-4 font-medium text-indigo-600">Introduction</a></li>
+                <li><a href="#what-are-hooks" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">What Are React Hooks?</a></li>
+                <li><a href="#usestate" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">Managing State with useState</a></li>
+                <li><a href="#useeffect" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">Side Effects with useEffect</a></li>
+                <li><a href="#common-mistakes" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">Common Mistakes</a></li>
+                <li><a href="#conclusion" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">Conclusion</a></li>
+                <li><a href="#comments" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-slate-600 transition hover:border-slate-400 hover:text-slate-900">Comments</a></li>
+              </ul>
+            </nav>
+
+            <!-- Mini newsletter -->
+            <div class="rounded-2xl bg-linear-to-br from-indigo-600 to-blue-600 p-6 text-white shadow-lg shadow-indigo-600/20">
+              <p class="text-lg font-semibold">Enjoying this article?</p>
+              <p class="mt-1 text-sm leading-relaxed text-indigo-100">Get new React tutorials delivered to your inbox every Friday.</p>
+              <form action="#" class="mt-4">
+                <label for="sidebar-email" class="sr-only">Email address</label>
+                <input id="sidebar-email" type="email" placeholder="you@example.com" class="block w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-indigo-200 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50">
+                <button type="button" class="mt-3 w-full cursor-pointer rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50">Subscribe</button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ========== RELATED BLOGS ========== -->
+    <section class="border-t border-slate-200 bg-slate-50 py-16 sm:py-20" aria-labelledby="related-heading">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">Keep reading</p>
+            <h2 id="related-heading" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Related Blogs</h2>
+          </div>
+          <a href="blogs.html" class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition-all hover:gap-3 hover:text-indigo-700">
+            <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            Back to Blogs
+          </a>
+        </div>
+
+        <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" alt="JavaScript code on a dark screen" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">JavaScript</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Understanding JavaScript Closures Once and For All</a>
+              </h3>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Closures power callbacks, event handlers and React hooks. Here's a simple mental model, with examples, that finally makes them click.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Rohan Mehta" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Rohan Mehta</p>
+                    <p class="text-slate-500"><time datetime="2026-10-17">Oct 17, 2026</time> &middot; 9 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>312<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>47<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1587620962725-abab7fe55159?auto=format&fit=crop&w=800&q=80" alt="Code editor open on a laptop in a dark room" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">JavaScript</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">TypeScript for JavaScript Developers: A Gentle Introduction</a>
+              </h3>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Already comfortable with JavaScript? Learn how TypeScript's types, interfaces and generics help you catch bugs before they reach production.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Rohan Mehta" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Rohan Mehta</p>
+                    <p class="text-slate-500"><time datetime="2026-09-20">Sep 20, 2026</time> &middot; 10 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>287<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>41<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" alt="Colourful code in a text editor" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">CSS</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">10 Tailwind CSS Tricks That Will Speed Up Your Workflow</a>
+              </h3>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Arbitrary values, group variants, responsive modifiers and more &mdash; practical tips to help you write cleaner utility classes in half the time.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Priya Patel" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Priya Patel</p>
+                    <p class="text-slate-500"><time datetime="2026-10-20">Oct 20, 2026</time> &middot; 7 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>189<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>21<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER (reusable component) ========== -->
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
+        <!-- Brand + social -->
+        <div class="sm:col-span-2 lg:col-span-3">
+          <a href="index.html" class="flex w-fit items-center gap-2.5">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+            </span>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900">Ink<span class="text-indigo-600">well</span></span>
+          </a>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">Inkwell is a community blog where developers share tutorials, stories and ideas about web development, design and building a career in tech.</p>
+          <ul class="mt-6 flex items-center gap-3" aria-label="Social media">
+            <li>
+              <a href="#" aria-label="Inkwell on X" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on GitHub" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on LinkedIn" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on YouTube" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on Facebook" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Link columns -->
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Explore</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="index.html" class="transition hover:text-indigo-600">Home</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">All Blogs</a></li>
+            <li><a href="index.html#featured" class="transition hover:text-indigo-600">Featured</a></li>
+            <li><a href="index.html#categories" class="transition hover:text-indigo-600">Categories</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Topics</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">JavaScript</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">React</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">CSS &amp; Design</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">AI &amp; ML</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Account</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="login.html" class="transition hover:text-indigo-600">Log in</a></li>
+            <li><a href="register.html" class="transition hover:text-indigo-600">Register</a></li>
+            <li><a href="index.html#newsletter" class="transition hover:text-indigo-600">Newsletter</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-sm text-slate-500 sm:flex-row">
+        <p>&copy; 2026 Inkwell. All rights reserved.</p>
+        <ul class="flex gap-6">
+          <li><a href="#" class="transition hover:text-indigo-600">Privacy Policy</a></li>
+          <li><a href="#" class="transition hover:text-indigo-600">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

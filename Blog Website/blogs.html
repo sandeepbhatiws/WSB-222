@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse all articles on Inkwell - tutorials, stories and ideas for developers.">
+  <title>All Blogs | Inkwell</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (official Play CDN - no build step needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-white font-sans text-slate-900 antialiased">
+
+  <!-- ========== NAVBAR (reusable component) ========== -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">
+        <span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+          <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">Ink<span class="text-indigo-600">well</span></span>
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="hidden items-center gap-8 text-sm font-medium md:flex">
+        <li><a href="index.html" class="text-slate-600 transition hover:text-indigo-600">Home</a></li>
+        <li><a href="blogs.html" aria-current="page" class="text-indigo-600">Blogs</a></li>
+        <li><a href="index.html#featured" class="text-slate-600 transition hover:text-indigo-600">Featured</a></li>
+        <li><a href="index.html#categories" class="text-slate-600 transition hover:text-indigo-600">Categories</a></li>
+      </ul>
+
+      <!-- Desktop actions -->
+      <div class="hidden items-center gap-2 md:flex">
+        <a href="login.html" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">Log in</a>
+        <a href="register.html" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Get Started</a>
+      </div>
+
+      <!-- Mobile menu: <details> opens and closes without any JavaScript -->
+      <details class="group relative md:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-center rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+          <span class="sr-only">Toggle menu</span>
+          <svg class="size-6 group-open:hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          <svg class="hidden size-6 group-open:block" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </summary>
+        <div class="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+          <ul class="space-y-1 text-sm font-medium">
+            <li><a href="index.html" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Home</a></li>
+            <li><a href="blogs.html" aria-current="page" class="block rounded-lg bg-indigo-50 px-3 py-2 text-indigo-600">Blogs</a></li>
+            <li><a href="index.html#featured" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Featured</a></li>
+            <li><a href="index.html#categories" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-indigo-600">Categories</a></li>
+          </ul>
+          <div class="mt-3 grid gap-2 border-t border-slate-100 pt-3">
+            <a href="login.html" class="rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Log in</a>
+            <a href="register.html" class="rounded-lg bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-700">Get Started</a>
+          </div>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== PAGE HEADER ========== -->
+    <section class="relative overflow-hidden border-b border-slate-200 bg-linear-to-b from-indigo-50 to-white">
+      <div class="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-indigo-200/50 blur-3xl" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb">
+          <ol class="flex items-center gap-2 text-sm text-slate-500">
+            <li><a href="index.html" class="transition hover:text-indigo-600">Home</a></li>
+            <li aria-hidden="true">
+              <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+            </li>
+            <li aria-current="page" class="font-medium text-slate-900">Blogs</li>
+          </ol>
+        </nav>
+
+        <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Explore Our Blog</h1>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
+          Tutorials, deep dives and honest stories from developers around the world. Search by keyword, filter by topic, and find your next favourite read.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========== SEARCH, FILTERS & BLOG GRID ========== -->
+    <section class="py-12 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        <!-- Toolbar (all controls are visual only) -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div class="flex flex-col gap-3 md:flex-row">
+            <!-- Search input -->
+            <div role="search" class="relative flex-1">
+              <label for="search" class="sr-only">Search articles</label>
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+              </span>
+              <input id="search" name="search" type="search" placeholder="Search articles, topics or authors..." class="block w-full rounded-xl border border-slate-300 bg-slate-50 py-3 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-100">
+            </div>
+
+            <!-- Sort dropdown -->
+            <div class="relative md:w-56">
+              <label for="sort" class="sr-only">Sort articles</label>
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5"/></svg>
+              </span>
+              <select id="sort" name="sort" class="block w-full cursor-pointer appearance-none rounded-xl border border-slate-300 bg-slate-50 py-3 pl-12 pr-10 font-medium text-slate-700 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-100">
+                <option selected>Latest first</option>
+                <option>Oldest first</option>
+                <option>Most popular</option>
+                <option>Most commented</option>
+              </select>
+              <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Category filter buttons -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+            <span class="mr-1 text-sm font-medium text-slate-500">Filter:</span>
+            <button type="button" aria-pressed="true" class="cursor-pointer rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">All</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">JavaScript</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">React</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">CSS</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Design</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">AI &amp; ML</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Career</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Backend</button>
+            <button type="button" aria-pressed="false" class="cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Security</button>
+          </div>
+        </div>
+
+        <!-- Results summary -->
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm text-slate-600">Showing <span class="font-semibold text-slate-900">1&ndash;9</span> of <span class="font-semibold text-slate-900">54</span> articles</p>
+          <p class="text-sm text-slate-500">Sorted by <span class="font-medium text-slate-700">Latest first</span></p>
+        </div>
+
+        <!-- Blog grid -->
+        <div class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" alt="Colourful code in a text editor" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">CSS</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">10 Tailwind CSS Tricks That Will Speed Up Your Workflow</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Arbitrary values, group variants, responsive modifiers and more &mdash; practical tips to help you write cleaner utility classes in half the time.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Priya Patel" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Priya Patel</p>
+                    <p class="text-slate-500"><time datetime="2026-10-20">Oct 20, 2026</time> &middot; 7 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>189<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>21<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80" alt="React code on a laptop screen" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">React</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Mastering React Hooks: A Practical Guide to useState and useEffect</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Learn how to manage state and side effects in functional components with clear examples, common pitfalls, and best practices you can use today.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Aarav Sharma" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Aarav Sharma</p>
+                    <p class="text-slate-500"><time datetime="2026-10-18">Oct 18, 2026</time> &middot; 12 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>248<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>32<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" alt="JavaScript code on a dark screen" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">JavaScript</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Understanding JavaScript Closures Once and For All</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Closures power callbacks, event handlers and React hooks. Here's a simple mental model, with examples, that finally makes them click.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Rohan Mehta" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Rohan Mehta</p>
+                    <p class="text-slate-500"><time datetime="2026-10-17">Oct 17, 2026</time> &middot; 9 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>312<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>47<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" alt="Abstract illustration of artificial intelligence" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">AI &amp; ML</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Getting Started with Prompt Engineering for Developers</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Write better prompts, get more reliable output, and learn how to integrate large language models into your everyday dev workflow.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Ananya Reddy" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Ananya Reddy</p>
+                    <p class="text-slate-500"><time datetime="2026-10-15">Oct 15, 2026</time> &middot; 10 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>402<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>56<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=800&q=80" alt="Designer sketching user interface wireframes" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">Design</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Designing Accessible Web Forms: A Complete Checklist</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Labels, error messages, focus states and keyboard support &mdash; a practical checklist for building forms that everyone can use.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Sneha Iyer" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Sneha Iyer</p>
+                    <p class="text-slate-500"><time datetime="2026-10-14">Oct 14, 2026</time> &middot; 8 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>156<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>18<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="Team of developers collaborating around a table" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">Career</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">How I Landed My First Developer Job Without a CS Degree</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">From tutorial hell to a frontend role in 14 months: the projects, resources and interview strategies that actually worked for me.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Kabir Singh" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Kabir Singh</p>
+                    <p class="text-slate-500"><time datetime="2026-10-11">Oct 11, 2026</time> &middot; 6 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>521<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>89<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80" alt="Rows of servers in a data centre" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">Backend</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">REST vs GraphQL: Choosing the Right API for Your Project</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">A side-by-side comparison of REST and GraphQL covering performance, caching, tooling and developer experience, with real-world examples.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/76.jpg" alt="Arjun Kapoor" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Arjun Kapoor</p>
+                    <p class="text-slate-500"><time datetime="2026-10-02">Oct 2, 2026</time> &middot; 11 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>167<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>22<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" alt="Abstract visual representing cyber security" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">Security</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">Web Security Basics: Protecting Your App from XSS and CSRF</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">Cross-site scripting and request forgery are still among the most common vulnerabilities. Learn how they work and how to prevent them.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/men/52.jpg" alt="Vikram Joshi" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Vikram Joshi</p>
+                    <p class="text-slate-500"><time datetime="2026-09-28">Sep 28, 2026</time> &middot; 9 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>134<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>19<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card -->
+          <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70">
+            <a href="blog-details.html" class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+              <img src="https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80" alt="User interface design on a computer monitor" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">Design</span>
+            </a>
+            <div class="flex flex-1 flex-col p-6">
+              <h2 class="text-lg font-bold leading-snug text-slate-900 transition group-hover:text-indigo-600">
+                <a href="blog-details.html">From Figma to Code: Turning Designs into Pixel-Perfect UIs</a>
+              </h2>
+              <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">A step-by-step workflow for translating Figma designs into responsive, pixel-perfect interfaces using spacing scales and design tokens.</p>
+              <div class="mt-auto pt-5">
+                <div class="flex items-center gap-3">
+                  <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Sneha Iyer" class="size-10 rounded-full object-cover">
+                  <div class="text-sm">
+                    <p class="font-semibold text-slate-900">Sneha Iyer</p>
+                    <p class="text-slate-500"><time datetime="2026-09-24">Sep 24, 2026</time> &middot; 8 min read</p>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div class="flex items-center gap-4 text-sm text-slate-500">
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>221<span class="sr-only"> likes</span></span>
+                    <span class="inline-flex items-center gap-1.5"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>28<span class="sr-only"> comments</span></span>
+                  </div>
+                  <a href="blog-details.html" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-all hover:gap-2 hover:text-indigo-700">
+                    Read More
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Pagination (visual only) -->
+        <nav class="mt-14 flex items-center justify-between gap-4 border-t border-slate-200 pt-8" aria-label="Pagination">
+          <!-- Previous is shown as disabled because we are on page 1 -->
+          <span aria-disabled="true" class="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-400">
+            <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+            Previous
+          </span>
+
+          <ul class="hidden items-center gap-1 sm:flex">
+            <li><a href="#" aria-current="page" class="flex size-10 items-center justify-center rounded-lg bg-indigo-600 text-sm font-semibold text-white shadow-sm">1</a></li>
+            <li><a href="#" class="flex size-10 items-center justify-center rounded-lg text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">2</a></li>
+            <li><a href="#" class="flex size-10 items-center justify-center rounded-lg text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">3</a></li>
+            <li><span class="flex size-10 items-center justify-center text-sm text-slate-400">&hellip;</span></li>
+            <li><a href="#" class="flex size-10 items-center justify-center rounded-lg text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">6</a></li>
+          </ul>
+          <p class="text-sm text-slate-600 sm:hidden">Page <span class="font-semibold text-slate-900">1</span> of 6</p>
+
+          <a href="#" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">
+            Next
+            <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ========== EMPTY STATE EXAMPLE (static preview) ========== -->
+    <!-- In the React version, show this block instead of the grid when a search has no results. -->
+    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-16" aria-labelledby="empty-state-heading">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-800">UI state preview</span>
+          <h2 id="empty-state-heading" class="text-lg font-semibold text-slate-900">Empty state &mdash; when a search returns no results</h2>
+        </div>
+
+        <div class="mt-6 rounded-3xl border-2 border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+          <span class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+            <svg class="size-8" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75l-2.489-2.489m0 0a3.375 3.375 0 1 0-4.773-4.773 3.375 3.375 0 0 0 4.774 4.774ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+          </span>
+          <h3 class="mt-6 text-xl font-bold text-slate-900">No articles found</h3>
+          <p class="mx-auto mt-2 max-w-md text-slate-600">
+            We couldn't find any articles matching <span class="font-semibold text-slate-900">&ldquo;quantum css&rdquo;</span>. Try a different keyword or browse all categories.
+          </p>
+          <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <button type="button" class="cursor-pointer rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">Clear search</button>
+            <a href="blogs.html" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">Browse all blogs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER (reusable component) ========== -->
+  <footer class="border-t border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
+        <!-- Brand + social -->
+        <div class="sm:col-span-2 lg:col-span-3">
+          <a href="index.html" class="flex w-fit items-center gap-2.5">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+            </span>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900">Ink<span class="text-indigo-600">well</span></span>
+          </a>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">Inkwell is a community blog where developers share tutorials, stories and ideas about web development, design and building a career in tech.</p>
+          <ul class="mt-6 flex items-center gap-3" aria-label="Social media">
+            <li>
+              <a href="#" aria-label="Inkwell on X" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on GitHub" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on LinkedIn" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on YouTube" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-label="Inkwell on Facebook" class="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Link columns -->
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Explore</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="index.html" class="transition hover:text-indigo-600">Home</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">All Blogs</a></li>
+            <li><a href="index.html#featured" class="transition hover:text-indigo-600">Featured</a></li>
+            <li><a href="index.html#categories" class="transition hover:text-indigo-600">Categories</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Topics</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">JavaScript</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">React</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">CSS &amp; Design</a></li>
+            <li><a href="blogs.html" class="transition hover:text-indigo-600">AI &amp; ML</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900">Account</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-600">
+            <li><a href="login.html" class="transition hover:text-indigo-600">Log in</a></li>
+            <li><a href="register.html" class="transition hover:text-indigo-600">Register</a></li>
+            <li><a href="index.html#newsletter" class="transition hover:text-indigo-600">Newsletter</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-sm text-slate-500 sm:flex-row">
+        <p>&copy; 2026 Inkwell. All rights reserved.</p>
+        <ul class="flex gap-6">
+          <li><a href="#" class="transition hover:text-indigo-600">Privacy Policy</a></li>
+          <li><a href="#" class="transition hover:text-indigo-600">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
